@@ -1,0 +1,11 @@
+<resources>
+    <color name="bg">#FF0E1318</color>
+    <color name="card">#FF161E26</color>
+    <color name="tile">#FF1D2731</color>
+    <color name="stroke">#FF263341</color>
+    <color name="text">#FFE8EEF2</color>
+    <color name="muted">#FF8A9BA8</color>
+    <color name="accent">#FFFFB300</color>
+    <color name="on">#FFFF4D4D</color>
+    <color name="off">#FF2ECC71</color>
+</resources>

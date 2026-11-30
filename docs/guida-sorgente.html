@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Monitor Elettrovalvole – Come funziona</title>
+<style>
+  @page { size: A4; margin: 0; }
+  :root {
+    --ink: #0E1318; --ink2: #161E26; --tile: #1D2731; --stroke: #263341;
+    --text: #1B2530; --muted: #6B7C89; --line: #E3E8EC; --soft: #F4F6F8;
+    --amber: #FFB300; --amber-d: #C98A00; --red: #E53935; --green: #27AE60; --blue: #29B6F6; --blue-d: #0288D1;
+    --copper: #D9822B;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body { font-family: "Inter", "DejaVu Sans", sans-serif; color: var(--text); font-size: 9.5pt; line-height: 1.45;
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 210mm; height: 297mm; position: relative; overflow: hidden; page-break-after: always; padding: 18mm 17mm 20mm; }
+  .page:last-child { page-break-after: auto; }
+
+  /* ---------- copertina ---------- */
+  .cover { background: radial-gradient(120% 80% at 70% 30%, #1B2632 0%, var(--ink) 60%); color: #fff; padding: 22mm 18mm; }
+  .cover .tag { display: inline-block; font-size: 8.5pt; letter-spacing: .18em; text-transform: uppercase; color: var(--amber);
+                border: 1px solid rgba(255,179,0,.5); border-radius: 99px; padding: 4px 12px; }
+  .cover h1 { font-family: "Inter Display", "Inter", sans-serif; font-weight: 800; font-size: 44pt; line-height: 1.02; margin: 14mm 0 5mm; letter-spacing: -.02em; }
+  .cover h1 span { color: var(--amber); }
+  .cover .sub { font-size: 14pt; color: #B7C4CE; max-width: 150mm; line-height: 1.45; }
+  .cover .art { position: absolute; left: 10mm; right: 10mm; top: 112mm; }
+  .cover .foot { position: absolute; left: 18mm; right: 18mm; bottom: 18mm; display: flex; justify-content: space-between; align-items: flex-end;
+                 border-top: 1px solid var(--stroke); padding-top: 6mm; }
+  .cover .author { font-size: 9pt; color: #8A9BA8; letter-spacing: .12em; text-transform: uppercase; }
+  .cover .author b { display: block; font-size: 17pt; color: #fff; letter-spacing: 0; text-transform: none; margin-top: 2px; }
+  .cover .ver { text-align: right; color: #8A9BA8; font-size: 9pt; }
+
+  /* ---------- pagine interne ---------- */
+  .hdr { position: absolute; top: 9mm; left: 18mm; right: 18mm; display: flex; justify-content: space-between; font-size: 7.8pt; color: var(--muted);
+         letter-spacing: .08em; text-transform: uppercase; }
+  .hdr b { color: var(--text); }
+  .ftr { position: absolute; bottom: 9mm; left: 18mm; right: 18mm; display: flex; justify-content: space-between; font-size: 7.8pt; color: var(--muted); }
+  .ftr .n { font-weight: 700; color: var(--text); }
+  .kicker { font-size: 8.5pt; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--amber-d); }
+  h2 { font-family: "Inter Display", "Inter", sans-serif; font-size: 22pt; line-height: 1.1; margin: 2mm 0 4mm; letter-spacing: -.015em; font-weight: 800; }
+  h3 { font-size: 12pt; margin: 0 0 2mm; font-weight: 700; }
+  p { margin: 0 0 3mm; }
+  .lead { font-size: 10.5pt; color: #3A4956; line-height: 1.55; }
+  .muted { color: var(--muted); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5mm; }
+  .card { background: var(--soft); border: 1px solid var(--line); border-radius: 4mm; padding: 4mm; }
+  .card.dark { background: var(--ink2); border-color: var(--stroke); color: #DCE4EA; }
+  .card.dark h3 { color: #fff; }
+  .fig { margin: 4mm 0; }
+  .cap { font-size: 8pt; color: var(--muted); margin-top: 1.5mm; }
+  .step { display: flex; gap: 4mm; align-items: flex-start; }
+  .num { flex: 0 0 auto; width: 10mm; height: 10mm; border-radius: 50%; background: var(--amber); color: var(--ink); font-weight: 800; font-size: 13pt;
+         display: flex; align-items: center; justify-content: center; }
+  .pill { display: inline-block; border-radius: 99px; padding: 1.5px 9px; font-size: 8.5pt; font-weight: 700; color: #fff; }
+  .pill.on { background: var(--red); } .pill.off { background: var(--green); } .pill.mov { background: #E67E22; } .pill.cal { background: #2980B9; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.2pt; }
+  th { text-align: left; font-size: 7.8pt; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 700; padding: 2mm 2mm; border-bottom: 1.5px solid var(--text); }
+  td { padding: 1.5mm 2mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.k { font-weight: 700; white-space: nowrap; }
+  .mono { font-family: "DejaVu Sans Mono", monospace; font-size: 9pt; }
+  .formula { font-family: "DejaVu Serif", serif; font-size: 11pt; background: #fff; border: 1px dashed #C9D3DA; border-radius: 3mm; padding: 3mm 5mm; text-align: center; margin: 3mm 0; }
+  .callout { border-left: 4px solid var(--amber); background: #FFF8E6; padding: 3.5mm 5mm; border-radius: 0 3mm 3mm 0; font-size: 9.6pt; }
+  .callout.blue { border-color: var(--blue-d); background: #EAF6FD; }
+  .phone { width: 100%; border-radius: 7mm; border: 2.2mm solid #11171D; box-shadow: 0 3mm 8mm rgba(0,0,0,.18); overflow: hidden; background: #0E1318; }
+  .phone img { display: block; width: 100%; }
+  .phone.crop { height: 62mm; } .phone.crop img { object-fit: cover; object-position: top; height: 100%; }
+  .phones { width: 46mm; margin: 0 auto; }
+  .shotcap { text-align: center; margin-top: 3mm; font-size: 9pt; }
+  svg text { font-family: "Inter", sans-serif; }
+</style>
+</head>
+<body>
+
+<!-- ======================= 1. COPERTINA ======================= -->
+<section class="page cover">
+  <span class="tag">Guida tecnica · v2.0</span>
+  <h1>Monitor<br><span>Elettrovalvole</span></h1>
+  <div class="sub">Come lo smartphone capisce, senza contatto e senza cavi, se la bobina di un'elettrovalvola è eccitata.</div>
+
+  <div class="art">
+    <svg viewBox="0 0 360 250" width="100%">
+      <defs>
+        <linearGradient id="pipe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#788894"/><stop offset="1" stop-color="#3C4852"/></linearGradient>
+        <linearGradient id="body" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#62707A"/><stop offset=".5" stop-color="#A0AEB8"/><stop offset="1" stop-color="#62707A"/></linearGradient>
+        <linearGradient id="plg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5A646E"/><stop offset=".5" stop-color="#D2DCE4"/><stop offset="1" stop-color="#5A646E"/></linearGradient>
+        <radialGradient id="glow"><stop offset="0" stop-color="#FF4D4D" stop-opacity=".45"/><stop offset="1" stop-color="#FF4D4D" stop-opacity="0"/></radialGradient>
+      </defs>
+      <ellipse cx="180" cy="92" rx="120" ry="80" fill="url(#glow)"/>
+      <g fill="none" stroke="#FFB300" stroke-width="2" stroke-dasharray="10 8">
+        <ellipse cx="180" cy="92" rx="90" ry="52" opacity=".95"/>
+        <ellipse cx="180" cy="92" rx="116" ry="66" opacity=".7"/>
+        <ellipse cx="180" cy="92" rx="142" ry="80" opacity=".45"/>
+      </g>
+      <text x="300" y="22" fill="#FFB300" font-size="10" font-weight="700" text-anchor="middle">campo B</text>
+      <!-- tubo -->
+      <rect x="8" y="165" width="344" height="42" rx="6" fill="url(#pipe)"/>
+      <rect x="8" y="174" width="344" height="24" fill="#29B6F6"/>
+      <g fill="#C8F0FF" opacity=".7"><rect x="20" y="182" width="16" height="6" rx="3"/><rect x="60" y="182" width="16" height="6" rx="3"/><rect x="100" y="182" width="16" height="6" rx="3"/><rect x="240" y="182" width="16" height="6" rx="3"/><rect x="280" y="182" width="16" height="6" rx="3"/><rect x="320" y="182" width="16" height="6" rx="3"/></g>
+      <!-- corpo -->
+      <rect x="132" y="140" width="96" height="75" rx="10" fill="url(#body)"/>
+      <rect x="132" y="174" width="96" height="24" fill="#29B6F6"/>
+      <rect x="160" y="56" width="40" height="118" fill="#AAB8C2" opacity=".55"/>
+      <!-- molla + nucleo (sollevato) -->
+      <polyline points="180,58 170,61 190,64 170,67 190,70 170,73 190,76 170,79 190,82 170,85 190,88 170,91 190,94 180,96" fill="none" stroke="#C8D2DA" stroke-width="2"/>
+      <rect x="166" y="96" width="28" height="70" rx="4" fill="url(#plg)"/>
+      <rect x="166" y="160" width="28" height="6" fill="#191919"/>
+      <!-- giogo -->
+      <rect x="108" y="46" width="144" height="96" rx="8" fill="none" stroke="#54626E" stroke-width="5"/>
+      <rect x="102" y="40" width="156" height="108" rx="12" fill="none" stroke="#FF4D4D" stroke-opacity=".45" stroke-width="7"/>
+      <!-- avvolgimenti -->
+      <rect x="114" y="52" width="42" height="84" rx="4" fill="#FF7A3C"/>
+      <rect x="204" y="52" width="42" height="84" rx="4" fill="#FF7A3C"/>
+      <g id="windL"></g><g id="windR"></g>
+      <!-- connettore -->
+      <line x1="166" y1="18" x2="166" y2="0" stroke="#FF4D4D" stroke-width="4"/>
+      <line x1="194" y1="18" x2="194" y2="0" stroke="#509CFF" stroke-width="4"/>
+      <rect x="150" y="14" width="60" height="32" rx="5" fill="#2D3842"/>
+      <text x="166" y="34" fill="#AAB4BE" font-size="10" text-anchor="middle">+</text>
+      <text x="194" y="34" fill="#AAB4BE" font-size="10" text-anchor="middle">−</text>
+      <path d="M232 4 L220 22 L228 22 L222 38 L238 16 L230 16 Z" fill="#FFB300"/>
+      <!-- telefono appoggiato -->
+      <g transform="translate(268 70) rotate(8)">
+        <rect x="0" y="0" width="40" height="78" rx="7" fill="#0B0F13" stroke="#3A4956" stroke-width="1.5"/>
+        <rect x="3" y="6" width="34" height="66" rx="3" fill="#E53935"/>
+        <text x="20" y="38" fill="#fff" font-size="5.5" font-weight="800" text-anchor="middle">ECCITATA</text>
+        <circle cx="20" cy="50" r="5" fill="none" stroke="#fff" stroke-width="1"/>
+      </g>
+      <text x="62" y="228" fill="#8A9BA8" font-size="10" text-anchor="middle">INGRESSO →</text>
+      <text x="300" y="228" fill="#8A9BA8" font-size="10" text-anchor="middle">USCITA →</text>
+    </svg>
+  </div>
+
+  <div class="foot">
+    <div class="author">Progettato da<b>Praga Michele Fablab</b></div>
+    <div class="ver">App Android · magnetometro + giroscopio<br>Novembre 2026</div>
+  </div>
+</section>
+
+<!-- ======================= 2. A COSA SERVE ======================= -->
+<section class="page">
+  <div class="hdr"><span><b>Monitor Elettrovalvole</b> · Guida tecnica</span><span>Praga Michele Fablab</span></div>
+  <div class="kicker">01 · Panoramica</div>
+  <h2>A cosa serve</h2>
+  <p class="lead">Quando una valvola non apre, la prima domanda è sempre la stessa: <b>la bobina riceve tensione oppure no?</b>
+  Normalmente serve un tester, accesso ai morsetti, a volte smontare il connettore. Monitor Elettrovalvole risponde in un secondo:
+  appoggi il telefono sulla bobina e lo schermo diventa <span class="pill off">A RIPOSO</span> o <span class="pill on">ECCITATA</span>.</p>
+
+  <div class="grid3" style="margin-top:4mm">
+    <div class="card"><svg viewBox="0 0 40 40" width="11mm"><circle cx="20" cy="20" r="18" fill="#FFF3D6"/><path d="M22 7 L12 22 h7 l-3 11 l12 -16 h-7 z" fill="#FFB300"/></svg>
+      <h3>Senza contatto</h3><p class="muted">Nessun cavo, nessun puntale, nessun intervento sull'impianto. Si misura il campo magnetico che la bobina emette quando è alimentata.</p></div>
+    <div class="card"><svg viewBox="0 0 40 40" width="11mm"><circle cx="20" cy="20" r="18" fill="#E6F6FD"/><path d="M8 20 q3 -8 6 0 t6 0 t6 0 t6 0" fill="none" stroke="#0288D1" stroke-width="2.6"/></svg>
+      <h3>Continua e alternata</h3><p class="muted">Due canali di misura: spostamento del campo per le bobine 12/24 V DC, oscillazione a 50 Hz per quelle 24/230 V AC.</p></div>
+    <div class="card"><svg viewBox="0 0 40 40" width="11mm"><circle cx="20" cy="20" r="18" fill="#E8F7EE"/><path d="M10 26 l6 -8 l6 5 l8 -11" fill="none" stroke="#27AE60" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h3>Monitoraggio nel tempo</h3><p class="muted">Conta le eccitazioni, misura quanto resta accesa, registra ogni evento con l'ora ed esporta tutto in CSV.</p></div>
+  </div>
+
+  <h3 style="margin-top:6mm">Si usa in tre passi</h3>
+  <div class="grid3" style="margin-top:3mm">
+    <div class="step"><div class="num">1</div><div><b>Appoggia</b><br><span class="muted">il telefono sulla bobina, il più vicino possibile al centro, con la valvola <u>spenta</u>.</span></div></div>
+    <div class="step"><div class="num">2</div><div><b>Calibra</b><br><span class="muted">premi <i>CALIBRA a valvola spenta</i> e non muovere il telefono per 3 secondi.</span></div></div>
+    <div class="step"><div class="num">3</div><div><b>Osserva</b><br><span class="muted">da qui ogni accensione è segnalata da colore, animazione, vibrazione e suono.</span></div></div>
+  </div>
+
+  <div class="callout" style="margin-top:5mm"><b>Non serve accendere la valvola per calibrare.</b> L'app ricava le soglie dal solo rumore misurato a riposo.
+  Il pulsante <i>Impara ON</i> è facoltativo: se puoi alimentare la bobina, adatta le soglie al segnale reale e rende il rilevamento ancora più robusto.</div>
+
+  <div class="grid2" style="margin-top:5mm; align-items:center; grid-template-columns: 1.6fr 1fr">
+    <div>
+      <h3>Casi d'uso tipici</h3>
+      <table>
+        <tr><td class="k">Diagnosi</td><td>La valvola non apre: è la bobina che non riceve comando, o il guasto è meccanico?</td></tr>
+        <tr><td class="k">Collaudo</td><td>Verificare la sequenza di un PLC o di una centralina d'irrigazione senza aprire il quadro.</td></tr>
+        <tr><td class="k">Monitoraggio</td><td>Contare quante volte e per quanto tempo una valvola viene comandata.</td></tr>
+        <tr><td class="k">Didattica</td><td>Mostrare in un Fablab il campo magnetico di una bobina, dal vivo.</td></tr>
+      </table>
+    </div>
+    <div style="padding-left:6mm"><div class="phone crop"><img src="screenshot/2_eccitata.png"></div></div>
+  </div>
+  <div class="ftr"><span>Monitor Elettrovalvole v2.0 · Praga Michele Fablab</span><span class="n">2</span></div>
+</section>
+
+<!-- ======================= 3. PRINCIPIO FISICO ======================= -->
+<section class="page">
+  <div class="hdr"><span><b>Monitor Elettrovalvole</b> · Guida tecnica</span><span>Praga Michele Fablab</span></div>
+  <div class="kicker">02 · Il principio</div>
+  <h2>Una bobina accesa è un elettromagnete</h2>
+  <p class="lead">La corrente che scorre nelle spire genera un campo magnetico che attira il nucleo mobile e apre (o chiude) la valvola.
+  Lo stesso campo esce anche all'esterno della bobina: ed è proprio quello che il telefono misura.</p>
+
+  <div class="grid2" style="margin-top:4mm; align-items:start">
+    <div class="card" style="background:#fff">
+      <svg viewBox="0 0 300 230" width="100%">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#C98A00"/></marker></defs>
+        <!-- linee di campo -->
+        <g fill="none" stroke="#FFB300" stroke-width="1.6">
+          <path d="M150 40 C 60 40, 60 190, 150 190" marker-end="url(#ar)"/>
+          <path d="M150 40 C 20 20, 20 210, 150 190" opacity=".7"/>
+          <path d="M150 40 C 240 40, 240 190, 150 190"/>
+          <path d="M150 40 C 280 20, 280 210, 150 190" opacity=".7"/>
+          <line x1="150" y1="190" x2="150" y2="40" stroke-width="2.2" marker-end="url(#ar)"/>
+        </g>
+        <!-- bobina -->
+        <rect x="112" y="70" width="76" height="90" rx="6" fill="#D9822B"/>
+        <g id="coilLines" stroke="#8C4A14" stroke-width="1.5"></g>
+        <rect x="140" y="60" width="20" height="110" rx="3" fill="#9AA7B1"/>
+        <text x="150" y="222" font-size="10" text-anchor="middle" fill="#6B7C89">corrente I nelle N spire → campo B</text>
+        <!-- telefono -->
+        <g transform="translate(206 92)">
+          <rect width="34" height="62" rx="6" fill="#0E1318"/>
+          <rect x="3" y="5" width="28" height="52" rx="3" fill="#1D2731"/>
+          <circle cx="17" cy="16" r="5" fill="#FFB300"/>
+          <text x="17" y="19" font-size="6" text-anchor="middle" font-weight="800" fill="#0E1318">B</text>
+        </g>
+        <text x="223" y="168" font-size="9" fill="#C98A00" font-weight="700" text-anchor="middle">magnetometro</text>
+      </svg>
+      <div class="cap">Le linee di campo escono da un'estremità del nucleo e rientrano dall'altra: chi è vicino alla bobina le attraversa.</div>
+    </div>
+    <div>
+      <h3>Il sensore nel telefono</h3>
+      <p>Ogni smartphone ha un <b>magnetometro a 3 assi</b> (quello usato dalla bussola) che misura il campo in microtesla (µT) lungo X, Y e Z.
+      L'app legge la versione <b>non calibrata</b> del sensore: quella calibrata compensa automaticamente i campi "fissi" e finirebbe per cancellare lentamente proprio il campo della bobina.</p>
+      <div class="formula">B ≈ μ<sub>0</sub> · N · I / ℓ</div>
+      <p class="muted" style="font-size:9pt">All'interno del solenoide il campo cresce con il numero di spire N e la corrente I. All'esterno cala molto rapidamente con la distanza: per un dipolo magnetico circa come <b>1/r³</b>.</p>
+      <div class="callout blue"><b>Riferimento:</b> il campo terrestre vale circa 25–65 µT ed è sempre presente. L'app non lo misura in assoluto: guarda solo <b>quanto cambia</b> rispetto alla calibrazione.</div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:6mm">Perché il telefono va appoggiato vicino</h3>
+  <div class="card" style="background:#fff; padding:4mm 5mm">
+    <svg id="distChart" viewBox="0 0 520 190" width="100%"></svg>
+    <div class="cap">Andamento indicativo del segnale di una bobina (dipolo, 200 µT a 2 cm) in scala logaritmica. Raddoppiare la distanza riduce il segnale di circa 8 volte.
+    La soglia tipica dell'app è di pochi µT: a contatto della bobina il margine è enorme, a 10 cm può non bastare.</div>
+  </div>
+  <div class="ftr"><span>Monitor Elettrovalvole v2.0 · Praga Michele Fablab</span><span class="n">3</span></div>
+</section>
+
+<!-- ======================= 4. DUE CANALI ======================= -->
+<section class="page">
+  <div class="hdr"><span><b>Monitor Elettrovalvole</b> · Guida tecnica</span><span>Praga Michele Fablab</span></div>
+  <div class="kicker">03 · Due canali di misura</div>
+  <h2>Corrente continua e alternata</h2>
+  <p class="lead">Una bobina in continua produce un campo <b>fisso</b>; una in alternata un campo che si inverte <b>50 volte al secondo</b>.
+  L'app li cerca in parallelo, su finestre di 0,5 s ricalcolate ogni 100 ms, e usa il più forte dei due.</p>
+
+  <div class="grid2" style="margin-top:2mm">
+    <div class="card">
+      <span class="pill" style="background:#0288D1">CANALE DC</span>
+      <h3 style="margin-top:2mm">Spostamento del campo</h3>
+      <svg id="dcChart" viewBox="0 0 260 120" width="100%"></svg>
+      <p class="muted" style="font-size:9pt">Bobine 12/24 V DC. L'app calcola il vettore medio della finestra e misura la distanza dalla baseline registrata in calibrazione:</p>
+      <div class="formula" style="font-size:10.5pt">ΔDC = | B̄ − B<sub>base</sub> |</div>
+    </div>
+    <div class="card">
+      <span class="pill" style="background:#C98A00">CANALE AC</span>
+      <h3 style="margin-top:2mm">Ronzio a 50 Hz</h3>
+      <svg id="acChart" viewBox="0 0 260 120" width="100%"></svg>
+      <p class="muted" style="font-size:9pt">Bobine 24/230 V AC. La media è quasi zero, quindi si misura quanto il campo oscilla attorno alla media (valore efficace, RMS):</p>
+      <div class="formula" style="font-size:10.5pt">AC = RMS(B − B̄) − AC<sub>base</sub></div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:4mm">Il punto critico dell'alternata: la frequenza di campionamento</h3>
+  <p>Per "vedere" un'onda a 50 Hz il sensore deve misurarla abbastanza spesso. L'app mostra il valore reale nella casella <b>Campionamento</b>.</p>
+  <div class="card" style="background:#fff">
+    <svg id="aliasChart" viewBox="0 0 520 186" width="100%"></svg>
+    <div class="cap">Stessa onda a 50 Hz campionata a 200 Hz (sopra) e a 100 Hz (sotto). A 100 Hz ogni campione cade sempre nella stessa posizione dell'onda:
+    l'ampiezza apparente dipende dalla fase e, nel caso peggiore, il ronzio sembra sparire (<i>aliasing</i>).</div>
+  </div>
+  <div class="callout" style="margin-top:4mm"><b>Sopra ~150 Hz</b> il canale AC lavora bene; sotto i 120 Hz l'app mostra un avviso giallo.
+  La frequenza massima dipende dal sensore del telefono: per le bobine AC basta verificare che la casella <i>Ronzio 50 Hz</i> salga chiaramente quando si alimenta la valvola.</div>
+  <div class="ftr"><span>Monitor Elettrovalvole v2.0 · Praga Michele Fablab</span><span class="n">4</span></div>
+</section>
+
+<!-- ======================= 5. ALGORITMO ======================= -->
+<section class="page">
+  <div class="hdr"><span><b>Monitor Elettrovalvole</b> · Guida tecnica</span><span>Praga Michele Fablab</span></div>
+  <div class="kicker">04 · Dentro l'app</div>
+  <h2>Dalla misura alla decisione</h2>
+
+  <svg viewBox="0 0 540 120" width="100%" style="margin-top:2mm">
+    <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6B7C89"/></marker></defs>
+    <g id="pipeline"></g>
+  </svg>
+
+  <div class="grid2" style="margin-top:3mm">
+    <div>
+      <h3>Il punteggio</h3>
+      <p>I due canali vengono divisi per la propria soglia e si tiene il maggiore. Un punteggio di <b>1</b> significa "esattamente alla soglia".</p>
+      <div class="formula" style="font-size:10pt">punteggio = max( ΔDC/S<sub>DC</sub> ; AC/S<sub>AC</sub> )</div>
+      <h3 style="margin-top:4mm">Isteresi e antirimbalzo</h3>
+      <p>Per evitare che lo stato "sfarfalli" vicino alla soglia:</p>
+      <ul style="margin:0 0 3mm; padding-left:5mm">
+        <li>diventa <span class="pill on">ECCITATA</span> quando il punteggio supera <b>1,0</b>;</li>
+        <li>torna <span class="pill off">A RIPOSO</span> solo sotto <b>0,7</b>;</li>
+        <li>ogni cambio deve durare <b>2 finestre consecutive</b> (~200 ms).</li>
+      </ul>
+    </div>
+    <div class="card" style="background:#fff">
+      <svg id="hystChart" viewBox="0 0 260 190" width="100%"></svg>
+      <div class="cap">Esempio: le oscillazioni tra 0,7 e 1,0 non provocano commutazioni.</div>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-top:3mm">
+    <div class="card">
+      <h3>Calibrazione a valvola spenta</h3>
+      <p class="muted" style="font-size:9.2pt">Per 3 secondi l'app registra il campo medio (baseline) e quanto "trema" a riposo (σ, il rumore). Le soglie nascono da lì:</p>
+      <table>
+        <tr><td class="k">Soglia DC</td><td class="mono">max(1,2 µT ; 6·σ<sub>DC</sub>)</td></tr>
+        <tr><td class="k">Soglia AC</td><td class="mono">max(0,15 µT ; 6·σ<sub>AC</sub> + 0,1·AC<sub>base</sub>)</td></tr>
+        <tr><td class="k">Impara ON</td><td>facoltativo: porta la soglia a metà del segnale misurato a valvola accesa</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Protezioni automatiche</h3>
+      <table>
+        <tr><td class="k"><span class="pill mov">MOVIMENTO</span></td><td>Il giroscopio sospende la decisione se il telefono ruota oltre 0,15 rad/s (e per 0,8 s dopo).</td></tr>
+        <tr><td class="k">Deriva</td><td>A valvola sicuramente spenta la baseline insegue lentamente le variazioni di temperatura e ambiente.</td></tr>
+        <tr><td class="k">Sospetto</td><td>Se resta "eccitata" oltre 2 minuti solo sul canale DC, l'app suggerisce di ricalibrare.</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="ftr"><span>Monitor Elettrovalvole v2.0 · Praga Michele Fablab</span><span class="n">5</span></div>
+</section>
+
+<!-- ======================= 6. INTERFACCIA ======================= -->
+<section class="page">
+  <div class="hdr"><span><b>Monitor Elettrovalvole</b> · Guida tecnica</span><span>Praga Michele Fablab</span></div>
+  <div class="kicker">05 · L'interfaccia</div>
+  <h2>Cosa vedi sullo schermo</h2>
+  <p class="lead">L'elettrovalvola è disegnata in sezione e si anima con lo stato reale: bobina, campo magnetico, nucleo e fluido.</p>
+
+  <div class="grid3" style="margin-top:5mm; gap:7mm">
+    <div><div class="phones"><div class="phone"><img src="screenshot/1_a_riposo.png"></div></div><div class="shotcap"><span class="pill off">A RIPOSO</span><br><span class="muted">nucleo giù, fluido bloccato</span></div></div>
+    <div><div class="phones"><div class="phone"><img src="screenshot/2_eccitata.png"></div></div><div class="shotcap"><span class="pill on">ECCITATA</span><br><span class="muted">campo B, nucleo su, fluido passa</span></div></div>
+    <div><div class="phones"><div class="phone"><img src="screenshot/3_statistiche_registro.png"></div></div><div class="shotcap"><b>Misure e registro</b><br><span class="muted">statistiche ed eventi</span></div></div>
+  </div>
+
+  <table style="margin-top:5mm">
+    <tr><th style="width:32%">Elemento</th><th>Che cosa indica</th></tr>
+    <tr><td class="k">Stato + timer</td><td>A RIPOSO / ECCITATA / IN MOVIMENTO / CALIBRAZIONE e da quanto tempo dura lo stato attuale.</td></tr>
+    <tr><td class="k">Valvola animata</td><td>Spire in sezione (● corrente uscente, ✕ entrante), linee di campo, molla, nucleo e fluido.</td></tr>
+    <tr><td class="k">Tipo NC / NA</td><td>Normalmente chiusa o aperta: cambia solo il disegno del passaggio del fluido, non la misura.</td></tr>
+    <tr><td class="k">Segnale di campo</td><td>Barra del punteggio rispetto alla soglia: verde, ambra in zona isteresi, rossa oltre la soglia.</td></tr>
+    <tr><td class="k">Sensibilità</td><td>Slider 0–100 %: moltiplica le soglie da ×4 (ignora i disturbi) a ×0,25 (bobine lontane).</td></tr>
+    <tr><td class="k">Andamento 30 s</td><td>Grafico del punteggio con la soglia tratteggiata e le fasce rosse quando la bobina era eccitata.</td></tr>
+    <tr><td class="k">Misure</td><td>ΔDC, ronzio AC, campo totale |B| e frequenza di campionamento effettiva.</td></tr>
+    <tr><td class="k">Statistiche e registro</td><td>Numero di eccitazioni, tempo ON totale, ultima durata; eventi con ora, esportabili in CSV.</td></tr>
+  </table>
+  <div class="ftr"><span>Monitor Elettrovalvole v2.0 · Praga Michele Fablab</span><span class="n">6</span></div>
+</section>
+
+<!-- ======================= 7. USO PRATICO ======================= -->
+<section class="page">
+  <div class="hdr"><span><b>Monitor Elettrovalvole</b> · Guida tecnica</span><span>Praga Michele Fablab</span></div>
+  <div class="kicker">06 · Sul campo</div>
+  <h2>Consigli pratici e limiti</h2>
+
+  <div class="grid2" style="margin-top:3mm">
+    <div class="card">
+      <h3>Sensibilità consigliata</h3>
+      <svg id="sensChart" viewBox="0 0 260 150" width="100%"></svg>
+      <div class="cap">Moltiplicatore delle soglie in funzione dello slider: ×2<sup>(50 − p)/25</sup>.</div>
+    </div>
+    <div>
+      <h3>Per una misura affidabile</h3>
+      <div class="step" style="margin-bottom:3mm"><div class="num" style="width:7mm;height:7mm;font-size:10pt">✓</div><div>Appoggia il telefono <b>sopra il centro della bobina</b>, dove esce il nucleo.</div></div>
+      <div class="step" style="margin-bottom:3mm"><div class="num" style="width:7mm;height:7mm;font-size:10pt">✓</div><div><b>Non muoverlo</b> dopo la calibrazione: ruotando cambia la lettura del campo terrestre.</div></div>
+      <div class="step" style="margin-bottom:3mm"><div class="num" style="width:7mm;height:7mm;font-size:10pt">✓</div><div>Tieni lontani cacciaviti, magneti e altre bobine durante la calibrazione.</div></div>
+      <div class="step"><div class="num" style="width:7mm;height:7mm;font-size:10pt">✓</div><div>Tieni l'app <b>in primo piano</b>: Android sospende i sensori in background (lo schermo resta acceso da solo).</div></div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:5mm">Risoluzione dei problemi</h3>
+  <table>
+    <tr><th style="width:34%">Sintomo</th><th style="width:33%">Causa probabile</th><th>Cosa fare</th></tr>
+    <tr><td class="k">Non rileva l'accensione</td><td>Telefono lontano o bobina piccola</td><td>Avvicinalo al centro, alza la sensibilità, usa <i>Impara ON</i>.</td></tr>
+    <tr><td class="k">Bobina AC non rilevata</td><td>Campionamento basso (aliasing)</td><td>Controlla la casella <i>Campionamento</i>; alza la sensibilità.</td></tr>
+    <tr><td class="k">Scatta da sola</td><td>Disturbi, oggetti metallici vicini</td><td>Abbassa la sensibilità e ricalibra a valvola spenta.</td></tr>
+    <tr><td class="k">Resta sempre ECCITATA</td><td>Telefono spostato dopo la calibrazione</td><td>Rimettilo fermo e premi di nuovo <i>CALIBRA</i>.</td></tr>
+    <tr><td class="k">Compare IN MOVIMENTO</td><td>Il giroscopio rileva rotazioni</td><td>Appoggia il telefono su una superficie stabile.</td></tr>
+  </table>
+
+  <div class="card dark" style="margin-top:5mm">
+    <div class="grid2" style="gap:8mm">
+      <div>
+        <h3>Scheda tecnica</h3>
+        <table style="color:#DCE4EA">
+          <tr><td class="k" style="border-color:#263341">Piattaforma</td><td style="border-color:#263341">Android 8.0+</td></tr>
+          <tr><td class="k" style="border-color:#263341">Sensori</td><td style="border-color:#263341">Magnetometro, giroscopio</td></tr>
+          <tr><td class="k" style="border-color:#263341">Finestra / ciclo</td><td style="border-color:#263341">0,5 s / 100 ms</td></tr>
+          <tr><td class="k" style="border-color:#263341">Isteresi</td><td style="border-color:#263341">ON 1,0 · OFF 0,7</td></tr>
+          <tr><td class="k" style="border-color:#263341">Esportazione</td><td style="border-color:#263341">CSV (data, evento, durata, µT)</td></tr>
+        </table>
+      </div>
+      <div style="display:flex; flex-direction:column; justify-content:space-between">
+        <div>
+          <div class="kicker" style="color:#FFB300">Progetto</div>
+          <div style="font-family:'Inter Display',Inter,sans-serif; font-size:22pt; font-weight:800; color:#fff; line-height:1.1; margin-top:2mm">Praga Michele<br>Fablab</div>
+          <p style="color:#8A9BA8; margin-top:3mm">Strumenti open per chi progetta, ripara e insegna l'elettronica.</p>
+        </div>
+        <div style="color:#8A9BA8; font-size:8.5pt">Monitor Elettrovalvole v2.0 · Novembre 2026</div>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Monitor Elettrovalvole v2.0 · Praga Michele Fablab</span><span class="n">7</span></div>
+</section>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+function el(parent, tag, attrs, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  parent.appendChild(e); return e;
+}
+
+/* spire della copertina: ● a sinistra, ✕ a destra */
+(function(){
+  const L = document.getElementById("windL"), R = document.getElementById("windR");
+  for (let y = 60; y < 132; y += 12) for (let i = 0; i < 3; i++) {
+    const xl = 121 + i * 11, xr = 211 + i * 11;
+    el(L, "circle", {cx: xl, cy: y, r: 4.2, fill: "#FFDC78"}); el(L, "circle", {cx: xl, cy: y, r: 1.4, fill: "#3C1400"});
+    el(R, "circle", {cx: xr, cy: y, r: 4.2, fill: "#FFDC78"});
+    el(R, "path", {d: `M${xr-2.2} ${y-2.2} L${xr+2.2} ${y+2.2} M${xr-2.2} ${y+2.2} L${xr+2.2} ${y-2.2}`, stroke: "#3C1400", "stroke-width": 1.2});
+  }
+  const c = document.getElementById("coilLines");
+  for (let y = 78; y < 160; y += 8) el(c, "line", {x1: 112, y1: y, x2: 188, y2: y});
+})();
+
+/* grafico distanza (log) */
+(function(){
+  const s = document.getElementById("distChart");
+  const x0 = 50, x1 = 500, y0 = 160, y1 = 15;
+  const X = r => x0 + (r - 1) / 9 * (x1 - x0);
+  const lmin = Math.log10(0.1), lmax = Math.log10(2000);
+  const Y = b => y0 - (Math.log10(b) - lmin) / (lmax - lmin) * (y0 - y1);
+  // fascia campo terrestre
+  el(s, "rect", {x: x0, y: Y(65), width: x1 - x0, height: Y(25) - Y(65), fill: "#29B6F6", opacity: .12});
+  el(s, "text", {x: x1 - 4, y: Y(65) - 4, "font-size": 9, fill: "#0288D1", "text-anchor": "end"}, "campo terrestre 25–65 µT (sempre presente, viene sottratto)");
+  [0.1, 1, 10, 100, 1000].forEach(v => {
+    el(s, "line", {x1: x0, x2: x1, y1: Y(v), y2: Y(v), stroke: "#E3E8EC"});
+    el(s, "text", {x: x0 - 6, y: Y(v) + 3, "font-size": 9, fill: "#6B7C89", "text-anchor": "end"}, v + " µT");
+  });
+  for (let r = 1; r <= 10; r++) el(s, "text", {x: X(r), y: y0 + 14, "font-size": 9, fill: "#6B7C89", "text-anchor": "middle"}, r + " cm");
+  // soglia
+  el(s, "line", {x1: x0, x2: x1, y1: Y(1.5), y2: Y(1.5), stroke: "#C98A00", "stroke-width": 1.5, "stroke-dasharray": "6 4"});
+  el(s, "text", {x: x0 + 6, y: Y(1.5) - 5, "font-size": 9, fill: "#C98A00", "font-weight": 700}, "soglia tipica ≈ 1,5 µT");
+  // curva
+  let d = "", area = `M${X(1)} ${y0}`;
+  for (let r = 1; r <= 10; r += 0.05) { const b = 200 * Math.pow(2 / r, 3); const p = `${X(r).toFixed(1)} ${Y(Math.max(b, .1)).toFixed(1)}`; d += (d ? " L" : "M") + p; area += " L" + p; }
+  area += ` L${X(10)} ${y0} Z`;
+  el(s, "path", {d: area, fill: "#E53935", opacity: .08});
+  el(s, "path", {d, fill: "none", stroke: "#E53935", "stroke-width": 2.5});
+  el(s, "circle", {cx: X(2), cy: Y(200), r: 4, fill: "#E53935"});
+  el(s, "text", {x: X(2) + 8, y: Y(200) - 4, "font-size": 9.5, fill: "#E53935", "font-weight": 700}, "200 µT a 2 cm");
+  el(s, "circle", {cx: X(4), cy: Y(25), r: 4, fill: "#E53935"});
+  el(s, "text", {x: X(4) - 8, y: Y(25) + 16, "font-size": 9.5, fill: "#E53935", "font-weight": 700, "text-anchor": "end"}, "25 µT a 4 cm (÷8)");
+})();
+
+/* DC e AC */
+function axes(s, label) {
+  el(s, "line", {x1: 20, y1: 100, x2: 250, y2: 100, stroke: "#C9D3DA"});
+  el(s, "line", {x1: 20, y1: 10, x2: 20, y2: 100, stroke: "#C9D3DA"});
+  el(s, "text", {x: 250, y: 113, "font-size": 8, fill: "#6B7C89", "text-anchor": "end"}, "tempo →");
+  el(s, "text", {x: 24, y: 16, "font-size": 8, fill: "#6B7C89"}, label);
+}
+(function(){
+  const s = document.getElementById("dcChart"); axes(s, "campo (µT)");
+  el(s, "rect", {x: 90, y: 10, width: 100, height: 90, fill: "#E53935", opacity: .08});
+  el(s, "text", {x: 140, y: 22, "font-size": 8.5, fill: "#E53935", "text-anchor": "middle", "font-weight": 700}, "bobina ON");
+  let d = "M20 80";
+  for (let x = 20; x <= 250; x += 2) { const base = (x > 90 && x < 190) ? 40 : 80; d += ` L${x} ${base + Math.sin(x * 1.7) * 1.5}`; }
+  el(s, "path", {d, fill: "none", stroke: "#0288D1", "stroke-width": 2});
+  el(s, "line", {x1: 205, y1: 80, x2: 205, y2: 40, stroke: "#0E1318", "stroke-width": 1, "marker-end": ""});
+  el(s, "text", {x: 210, y: 63, "font-size": 9, fill: "#0E1318", "font-weight": 700}, "ΔDC");
+  el(s, "line", {x1: 190, y1: 40, x2: 212, y2: 40, stroke: "#0E1318", "stroke-dasharray": "2 2"});
+})();
+(function(){
+  const s = document.getElementById("acChart"); axes(s, "campo (µT)");
+  el(s, "rect", {x: 90, y: 10, width: 100, height: 90, fill: "#E53935", opacity: .08});
+  el(s, "text", {x: 140, y: 22, "font-size": 8.5, fill: "#E53935", "text-anchor": "middle", "font-weight": 700}, "bobina ON");
+  let d = "M20 60";
+  for (let x = 20; x <= 250; x += 0.5) { const a = (x > 90 && x < 190) ? 28 : 1.5; d += ` L${x} ${60 + Math.sin(x * 0.9) * a}`; }
+  el(s, "path", {d, fill: "none", stroke: "#C98A00", "stroke-width": 1.6});
+  el(s, "text", {x: 248, y: 34, "font-size": 9, fill: "#0E1318", "font-weight": 700, "text-anchor": "end"}, "media ≈ 0");
+})();
+
+/* aliasing */
+(function(){
+  const s = document.getElementById("aliasChart");
+  const T = 0.06, x0 = 40, x1 = 510;
+  const X = t => x0 + t / T * (x1 - x0);
+  function row(yc, fs, phase, title, color) {
+    el(s, "line", {x1: x0, x2: x1, y1: yc, y2: yc, stroke: "#E3E8EC"});
+    let d = "";
+    for (let t = 0; t <= T; t += T / 600) d += (d ? " L" : "M") + `${X(t).toFixed(1)} ${(yc - 32 * Math.sin(2 * Math.PI * 50 * t + phase)).toFixed(1)}`;
+    el(s, "path", {d, fill: "none", stroke: "#C9D3DA", "stroke-width": 1.6});
+    let pd = "";
+    for (let k = 0; k * (1 / fs) <= T + 1e-9; k++) {
+      const t = k / fs, y = yc - 32 * Math.sin(2 * Math.PI * 50 * t + phase);
+      pd += (pd ? " L" : "M") + `${X(t).toFixed(1)} ${y.toFixed(1)}`;
+      el(s, "circle", {cx: X(t), cy: y, r: 3.6, fill: color});
+    }
+    el(s, "path", {d: pd, fill: "none", stroke: color, "stroke-width": 1.2, opacity: .5});
+    el(s, "text", {x: x0 - 6, y: yc + 3, "font-size": 9, fill: color, "text-anchor": "end", "font-weight": 700}, fs + " Hz");
+    el(s, "text", {x: x1, y: yc - 36, "font-size": 9, fill: color, "text-anchor": "end", "font-weight": 700}, title);
+  }
+  row(55, 200, 0.4, "4 campioni per ciclo: l'oscillazione è chiara", "#27AE60");
+  row(150, 100, 0.12, "2 campioni per ciclo, sempre nello stesso punto: quasi invisibile", "#E53935");
+})();
+
+/* pipeline */
+(function(){
+  const g = document.getElementById("pipeline");
+  const steps = [["Magnetometro", "X·Y·Z µT"], ["Finestra 0,5 s", "ogni 100 ms"], ["Canali", "ΔDC · AC rms"], ["Punteggio", "÷ soglie × slider"], ["Isteresi", "1,0 / 0,7 · 2 fin."], ["Stato", "suono · vibra · log"]];
+  const w = 80, gap = 12;
+  steps.forEach((st, i) => {
+    const x = 2 + i * (w + gap), last = i === steps.length - 1;
+    el(g, "rect", {x, y: 30, width: w, height: 56, rx: 9, fill: last ? "#E53935" : (i === 0 ? "#0E1318" : "#F4F6F8"), stroke: last || i === 0 ? "none" : "#E3E8EC"});
+    el(g, "text", {x: x + w / 2, y: 54, "font-size": 9.5, "font-weight": 700, "text-anchor": "middle", fill: last || i === 0 ? "#fff" : "#1B2530"}, st[0]);
+    el(g, "text", {x: x + w / 2, y: 70, "font-size": 8, "text-anchor": "middle", fill: last ? "#FFE0E0" : (i === 0 ? "#FFB300" : "#6B7C89")}, st[1]);
+    if (!last) el(g, "line", {x1: x + w + 1, y1: 58, x2: x + w + gap - 1, y2: 58, stroke: "#6B7C89", "stroke-width": 1.5, "marker-end": "url(#ar2)"});
+  });
+  el(g, "rect", {x: 2 + 4 * (w + gap), y: 96, width: w, height: 20, rx: 6, fill: "#FDEBD9"});
+  el(g, "text", {x: 2 + 4 * (w + gap) + w / 2, y: 109, "font-size": 8, "text-anchor": "middle", fill: "#B9601A", "font-weight": 700}, "giroscopio: pausa");
+  el(g, "text", {x: 2, y: 16, "font-size": 9, fill: "#6B7C89"}, "Ogni 100 ms l'app ripete questa catena sugli ultimi 0,5 s di campioni:");
+})();
+
+/* isteresi */
+(function(){
+  const s = document.getElementById("hystChart");
+  const x0 = 28, x1 = 252, y0 = 130, y1 = 12, max = 1.6;
+  const Y = v => y0 - v / max * (y0 - y1);
+  const data = [0.1,0.12,0.15,0.3,0.6,0.85,0.95,0.9,1.05,1.3,1.4,1.35,1.2,0.95,0.85,0.9,0.8,0.95,1.1,1.3,1.2,0.75,0.6,0.5,0.35,0.2,0.15,0.12];
+  const X = i => x0 + i / (data.length - 1) * (x1 - x0);
+  let on = false, states = [];
+  data.forEach(v => { if (!on && v >= 1) on = true; else if (on && v < 0.7) on = false; states.push(on); });
+  let start = -1;
+  states.forEach((st, i) => {
+    if (st && start < 0) start = i;
+    if ((!st || i === states.length - 1) && start >= 0) { const end = st ? i : i; el(s, "rect", {x: X(start), y: y1, width: X(end) - X(start), height: y0 - y1, fill: "#E53935", opacity: .1}); start = -1; }
+  });
+  el(s, "rect", {x: x0, y: Y(1), width: x1 - x0, height: Y(0.7) - Y(1), fill: "#FFB300", opacity: .15});
+  el(s, "line", {x1: x0, x2: x1, y1: Y(1), y2: Y(1), stroke: "#E53935", "stroke-dasharray": "5 3"});
+  el(s, "line", {x1: x0, x2: x1, y1: Y(0.7), y2: Y(0.7), stroke: "#27AE60", "stroke-dasharray": "5 3"});
+  el(s, "text", {x: x0 - 4, y: Y(1) + 3, "font-size": 8, "text-anchor": "end", fill: "#E53935"}, "1,0");
+  el(s, "text", {x: x0 - 4, y: Y(0.7) + 3, "font-size": 8, "text-anchor": "end", fill: "#27AE60"}, "0,7");
+  let d = ""; data.forEach((v, i) => d += (i ? " L" : "M") + `${X(i).toFixed(1)} ${Y(v).toFixed(1)}`);
+  el(s, "path", {d, fill: "none", stroke: "#0288D1", "stroke-width": 2.2, "stroke-linejoin": "round"});
+  // barra stato
+  states.forEach((st, i) => { if (i < data.length - 1) el(s, "rect", {x: X(i), y: 148, width: X(i + 1) - X(i) + .5, height: 14, fill: st ? "#E53935" : "#27AE60"}); });
+  el(s, "text", {x: x0, y: 177, "font-size": 8.5, fill: "#6B7C89"}, "stato risultante");
+  el(s, "text", {x: x1, y: 177, "font-size": 8.5, fill: "#6B7C89", "text-anchor": "end"}, "tempo →");
+  el(s, "text", {x: x0 + 4, y: Y(0.85) + 3, "font-size": 8, fill: "#B9801A"}, "zona di isteresi");
+})();
+
+/* sensibilità */
+(function(){
+  const s = document.getElementById("sensChart");
+  const x0 = 34, x1 = 250, y0 = 120, y1 = 12;
+  const X = p => x0 + p / 100 * (x1 - x0);
+  const lmin = Math.log2(0.25), lmax = Math.log2(4);
+  const Y = f => y0 - (Math.log2(f) - lmin) / (lmax - lmin) * (y0 - y1);
+  [0.25, 0.5, 1, 2, 4].forEach(f => {
+    el(s, "line", {x1: x0, x2: x1, y1: Y(f), y2: Y(f), stroke: "#E3E8EC"});
+    el(s, "text", {x: x0 - 5, y: Y(f) + 3, "font-size": 8, fill: "#6B7C89", "text-anchor": "end"}, "×" + String(f).replace(".", ","));
+  });
+  [0, 25, 50, 75, 100].forEach(p => el(s, "text", {x: X(p), y: y0 + 13, "font-size": 8, fill: "#6B7C89", "text-anchor": "middle"}, p + "%"));
+  const grad = el(el(s, "defs", {}), "linearGradient", {id: "sg", x1: 0, x2: 1});
+  el(grad, "stop", {offset: 0, "stop-color": "#27AE60"}); el(grad, "stop", {offset: 1, "stop-color": "#E53935"});
+  let d = ""; for (let p = 0; p <= 100; p += 2) d += (p ? " L" : "M") + `${X(p).toFixed(1)} ${Y(Math.pow(2, (50 - p) / 25)).toFixed(1)}`;
+  el(s, "path", {d, fill: "none", stroke: "url(#sg)", "stroke-width": 3.5, "stroke-linecap": "round"});
+  el(s, "circle", {cx: X(50), cy: Y(1), r: 6, fill: "#FFB300", stroke: "#fff", "stroke-width": 2});
+  el(s, "text", {x: X(50) + 9, y: Y(1) - 7, "font-size": 8.5, fill: "#1B2530", "font-weight": 700}, "50 % = default");
+  el(s, "text", {x: X(12), y: Y(4) + 3, "font-size": 8, fill: "#27AE60", "font-weight": 700}, "ignora i disturbi");
+  el(s, "text", {x: X(98), y: Y(0.62), "font-size": 8, fill: "#E53935", "font-weight": 700, "text-anchor": "end"}, "bobine lontane");
+})();
+</script>
+</body>
+</html>

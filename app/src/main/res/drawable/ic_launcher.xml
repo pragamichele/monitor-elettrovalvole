@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icona: elettrovalvola con bobina e tubo -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FF0E1318" android:pathData="M0,0h108v108h-108z"/>
+    <!-- tubo -->
+    <path android:fillColor="#FF5B6B78" android:pathData="M10,70h88v16h-88z"/>
+    <path android:fillColor="#FF29B6F6" android:pathData="M10,74h88v8h-88z"/>
+    <!-- corpo -->
+    <path android:fillColor="#FF8A99A4" android:pathData="M38,60h32v32h-32z"/>
+    <!-- bobina -->
+    <path android:fillColor="#FFD9822B" android:pathData="M32,26h44v34h-44z"/>
+    <path android:strokeColor="#FF8C4A14" android:strokeWidth="2" android:pathData="M32,33h44M32,40h44M32,47h44M32,54h44"/>
+    <!-- connettore + fulmine -->
+    <path android:fillColor="#FF37474F" android:pathData="M44,14h20v12h-20z"/>
+    <path android:fillColor="#FFFFB300" android:pathData="M57,30l-9,12h6l-3,10l10,-14h-6z"/>
+</vector>

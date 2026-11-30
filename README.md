@@ -97,6 +97,11 @@ release/
 - Il segnale cala rapidamente con la distanza (circa 1/r³): appoggia il telefono sulla bobina.
 - Android sospende i sensori in background: tieni l'app in primo piano (lo schermo resta acceso da solo).
 
+## Licenza
+
+Distribuito con licenza [MIT](LICENSE): puoi usare, modificare e ridistribuire liberamente il progetto,
+mantenendo l'avviso di copyright.
+
 ---
 
 **Praga Michele Fablab** · Monitor Elettrovalvole v2.0
